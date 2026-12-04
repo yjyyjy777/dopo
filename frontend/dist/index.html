@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dopo — Android MDM DO/PO 批量部署与运维工作台</title>
+  <link rel="icon" type="image/png" href="appicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body style="--wails-drop-target: drop;">
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="appicon.png" alt="dopo" class="brand-icon" />
+        <span class="brand-name">dopo</span>
+        <span class="brand-tag">MDM 运维台</span>
+      </div>
+      <span class="topbar-sep"></span>
+      <div class="adb-pill" id="adbStatusText" title="内置 ADB 状态">
+        <span class="status-dot"></span>
+        <span id="adbStatusLabel">ADB 初始化中...</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="wireless-group">
+        <input type="text" id="wirelessAddrInput" placeholder="无线调试 IP:端口 (192.168.1.50:5555)" />
+        <button class="btn btn-sm btn-secondary" id="btnConnectWireless">连接</button>
+      </div>
+
+      <label class="inline-switch" title="每 4.5 秒自动轮询在线设备">
+        <span class="inline-switch-label">自动监听</span>
+        <input type="checkbox" class="ui-switch ui-switch-sm" id="chkAutoRefresh" checked />
+      </label>
+
+      <div class="theme-switcher" title="切换界面主题：自动跟随系统 / 浅色 / 深色">
+        <button class="theme-btn active" data-theme-mode="auto">自动</button>
+        <button class="theme-btn" data-theme-mode="light">浅色</button>
+        <button class="theme-btn" data-theme-mode="dark">深色</button>
+      </div>
+
+      <span class="topbar-sep"></span>
+
+      <button class="btn btn-sm btn-secondary" id="btnOpenKnowledgeModal" title="查看结构化的机型/系统适配矩阵、常见冲突账号应用百科与自动嗅探学习">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>规则知识库</span>
+      </button>
+      <button class="btn btn-sm btn-secondary" id="btnEditRules" title="使用记事本打开外置 rules.json 多品牌规则库，修改保存立即热生效">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>rules.json</span>
+      </button>
+      <button class="btn btn-sm btn-secondary" id="btnRestartAdb" title="重启内置 ADB Server">
+        <span>重启 ADB</span>
+      </button>
+      <button class="btn btn-sm btn-secondary" id="btnRefreshDevices" title="立即扫描并刷新在线设备">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+        <span>刷新设备</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主工作区：三栏等高对齐卡片 -->
+  <main class="workspace">
+    <!-- 左栏卡片：在线设备矩阵 -->
+    <section class="surface-card pane-left">
+      <div class="card-topbar">
+        <div class="card-heading">
+          <span>在线设备</span>
+          <span class="badge badge-count" id="deviceCountBadge">0 台</span>
+        </div>
+        <div class="pane-header-actions">
+          <button class="btn-text" id="btnSelectAll">全选</button>
+          <span class="dot-sep">/</span>
+          <button class="btn-text" id="btnSelectNone">全关</button>
+        </div>
+      </div>
+
+      <div class="device-list" id="deviceListContainer">
+        <div class="empty-state">
+          <div class="empty-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div class="empty-title">暂未检测到 Android 设备</div>
+          <div class="empty-desc">请插上 USB 线并开启「USB 调试」：<br/>1. USB 用途选 <strong>「传输文件 (MTP)」</strong><br/>2. 授权弹窗勾选 <strong>「一律允许」</strong> 并点允许</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 中栏卡片：一体化部署与策略工作台 -->
+    <section class="surface-card pane-center">
+      <div class="card-topbar">
+        <div class="card-heading">
+          <span>部署与激活流水线</span>
+        </div>
+        <div class="template-bar">
+          <select id="profileSelect" class="select-sm">
+            <option value="">-- 常用 MDM 模板 --</option>
+          </select>
+          <button class="btn btn-xs btn-secondary" id="btnSaveProfile" title="将当前 APK 与组件保存为模板">存为模板</button>
+          <button class="btn btn-xs btn-secondary btn-hover-danger" id="btnDeleteProfile" title="删除当前选中模板">删除</button>
+        </div>
+      </div>
+
+      <div class="workbench-body">
+        <!-- 第一部分：APK 与组件 -->
+        <div class="wb-section">
+          <div class="apk-dropzone" id="apkDropzone">
+            <div class="dropzone-main">
+              <div class="dropzone-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              </div>
+              <div class="dropzone-text">
+                <div class="dropzone-headline" id="apkFileNameDisplay">点击选择自研 MDM 的 .apk 安装包，或直接拖入窗口</div>
+                <div class="dropzone-sub" id="apkMetaDisplay">自动解析 AndroidManifest.xml 提取包名、版本号及 DeviceAdminReceiver 组件路径</div>
+              </div>
+            </div>
+            <div class="dropzone-buttons">
+              <button class="btn btn-sm btn-secondary" id="btnPickApk">选择 APK</button>
+              <button class="btn btn-sm btn-secondary" id="btnClearApk" title="仅激活手机内已安装应用，不关联本地 APK">清除</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>MDM 应用包名 (Package Name)</label>
+              <input type="text" id="inputPackageName" placeholder="例如: com.cy.mdm" />
+            </div>
+            <div class="form-group">
+              <label>
+                <span>DeviceAdminReceiver 组件路径</span>
+                <button class="btn-link" id="btnScanPhoneReceivers" title="直接从当前选中手机中枚举所有具备 DEVICE_ADMIN_ENABLED 的应用组件">扫描手机已装组件</button>
+              </label>
+              <div class="receiver-input-group">
+                <input type="text" id="inputComponentName" placeholder="例如: com.cy.mdm/.receiver.DeviceManagerReceiver" list="receiverCandidatesList" />
+                <datalist id="receiverCandidatesList"></datalist>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wb-divider"></div>
+
+        <!-- 第二部分：激活模式与策略开关 -->
+        <div class="wb-section">
+          <div class="section-subbar">
+            <span class="section-label">激活模式与自动化策略</span>
+            <div class="inline-params">
+              <label class="param-chip">
+                <span>目标 User ID</span>
+                <input type="number" id="inputUserId" value="0" min="0" max="999" class="input-num" />
+              </label>
+              <label class="param-chip">
+                <span>并发通道</span>
+                <input type="number" id="inputConcurrency" value="4" min="1" max="16" class="input-num" />
+              </label>
+            </div>
+          </div>
+
+          <div class="mode-selector">
+            <label class="mode-card active" data-mode="device-owner">
+              <input type="radio" name="provisionMode" value="device-owner" checked />
+              <div class="mode-top">
+                <span class="mode-radio-dot"></span>
+                <span class="mode-name">Device Owner</span>
+                <span class="mode-tag">推荐</span>
+              </div>
+              <div class="mode-desc">设备所有者全局最高管控 (set-device-owner)</div>
+            </label>
+            <label class="mode-card" data-mode="profile-owner">
+              <input type="radio" name="provisionMode" value="profile-owner" />
+              <div class="mode-top">
+                <span class="mode-radio-dot"></span>
+                <span class="mode-name">Profile Owner</span>
+              </div>
+              <div class="mode-desc">指定用户空间配置管控 (set-profile-owner)</div>
+            </label>
+            <label class="mode-card" data-mode="active-admin">
+              <input type="radio" name="provisionMode" value="active-admin" />
+              <div class="mode-top">
+                <span class="mode-radio-dot"></span>
+                <span class="mode-name">Active Admin</span>
+              </div>
+              <div class="mode-desc">基础设备管理器权限 (set-active-admin)</div>
+            </label>
+          </div>
+
+          <div class="strategy-grid">
+            <label class="strategy-tile" title="自动点亮屏幕并设置常亮防锁屏、固化 development_settings_enabled=1，自动勾选风险提示并点击安装弹窗与小米/OPPO/vivo 倒计时安全开关">
+              <div class="strategy-info">
+                <span class="strategy-name">固化开发者与 UIAutomator 代点</span>
+                <span class="strategy-sub">防锁屏常亮 · 自动过安装弹窗与安全开关</span>
+              </div>
+              <input type="checkbox" class="ui-switch" id="chkAutoSolidifyDev" checked />
+            </label>
+            <label class="strategy-tile" title="激活前自动安装或覆盖升级本地 APK，自动附加 -r -t -d 参数支持版本降级与 testOnly 调试包，同版本智能跳过">
+              <div class="strategy-info">
+                <span class="strategy-name">激活前自动安装 / 覆盖升级 APK</span>
+                <span class="strategy-sub">附加 <code>-r -t -d</code> · 支持降级与调试包</span>
+              </div>
+              <input type="checkbox" class="ui-switch" id="chkInstallApk" checked />
+            </label>
+            <label class="strategy-tile" title="激活前临时冻结系统已登录冲突账号宿主包，激活完成后立即自动恢复，并写入本地断电保护恢复日志">
+              <div class="strategy-info">
+                <span class="strategy-name">免退号自动冻结冲突账号</span>
+                <span class="strategy-sub">激活前临时冻结 · 激活后立即恢复</span>
+              </div>
+              <input type="checkbox" class="ui-switch" id="chkAutoFreezeAccounts" checked />
+            </label>
+            <label class="strategy-tile" title="自动清理如小米应用双开 User 999 等非主用户空间，解除设置 Device Owner 时的多用户冲突报错">
+              <div class="strategy-info">
+                <span class="strategy-name">自动清理多余用户与双开分身</span>
+                <span class="strategy-sub">移除 <code>User 999</code> 等多用户阻碍</span>
+              </div>
+              <input type="checkbox" class="ui-switch" id="chkAutoRemoveCloneUsers" />
+            </label>
+            <label class="strategy-tile" title="自动将 MDM 加入系统 Doze 电池优化白名单，并开启后台运行、悬浮窗与使用情况统计 AppOps 权限">
+              <div class="strategy-info">
+                <span class="strategy-name">MDM 后台保活与白名单增强</span>
+                <span class="strategy-sub">Doze 电池白名单 · 后台与悬浮窗 AppOps</span>
+              </div>
+              <input type="checkbox" class="ui-switch" id="chkGrantKeepAlive" checked />
+            </label>
+            <label class="strategy-tile" title="自动执行 pm grant 授予 WRITE_SECURE_SETTINGS、DUMP、READ_LOGS 与通知权限">
+              <div class="strategy-info">
+                <span class="strategy-name">自动授予高阶系统运维权限</span>
+                <span class="strategy-sub">授权 <code>WRITE_SECURE_SETTINGS</code> / <code>DUMP</code></span>
+              </div>
+              <input type="checkbox" class="ui-switch" id="chkGrantSecureSettings" checked />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片底部操作栏：单行左退管、右激活 -->
+      <div class="workbench-footer">
+        <div class="secondary-actions">
+          <button class="btn btn-md btn-secondary" id="btnOpenCancelPwdModal" title="适用于已在 UEM 激活绑定账号的正式包：自动读服务器与账号 -> 拉取消激活密码 -> 自动输密退管并卸载">
+            已激活: 密码退管
+          </button>
+          <button class="btn btn-md btn-secondary" id="btnDeprovisionOnly" title="适用于停留在激活页的未激活客户端（或 testOnly 包）：仅解除 DO/PO/设备管理权限，保留客户端不卸载">
+            未激活: 仅解权
+          </button>
+          <button class="btn btn-md btn-secondary btn-hover-danger" id="btnDeprovisionUninstall" title="适用于停留在激活页的未激活客户端（或 testOnly 包）：解除 DO/PO/设备管理权限并彻底卸载客户端">
+            未激活: 解权卸载
+          </button>
+        </div>
+
+        <button class="btn btn-md btn-primary" id="btnRunBatchProvision">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>一键部署并激活</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 右栏卡片：单机环境预检与国产 ROM 诊断器 -->
+    <section class="surface-card pane-right">
+      <div class="card-topbar">
+        <div class="card-heading">
+          <span>环境预检与诊断</span>
+        </div>
+        <span class="doctor-target-tag" id="doctorTargetSerial">未选择设备</span>
+      </div>
+
+      <div class="doctor-quick-tools" id="doctorQuickTools" style="display: none;">
+        <button class="btn btn-xs btn-secondary" id="btnAutoRomSecurity" title="自动唤醒屏幕、固化开发者模式、打开开发者选项并自动滚动/代点开启安全开关">自动开启安全开关</button>
+        <button class="btn btn-xs btn-secondary" id="btnOpenDevSettings">打开开发者选项</button>
+        <button class="btn btn-xs btn-secondary" id="btnOpenAccSettings">打开账号设置</button>
+        <button class="btn btn-xs btn-secondary" id="btnCleanUsers">移除分身用户</button>
+        <button class="btn btn-xs btn-secondary" id="btnRecoverAccounts">恢复冻结账号</button>
+        <button class="btn btn-xs btn-secondary btn-hover-danger" id="btnResetDevEnv" title="关闭 development_settings_enabled (保留基础ADB不断线)，方便重新测试全流程">重置开发者选项</button>
+      </div>
+
+      <div class="doctor-content" id="doctorContent">
+        <div class="empty-state">
+          <div class="empty-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="empty-title">点击左侧设备查看诊断</div>
+          <div class="empty-desc">自动检测：现有 Owner 占用、多用户/双开空间、已登录冲突账号清单，以及小米/OPPO/vivo 开发者安全开关</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部：实时并发运维终端日志 -->
+  <footer class="console-panel">
+    <div class="console-header">
+      <div class="console-title">
+        <span class="console-tab">
+          <svg class="icon text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>实时执行日志</span>
+        </span>
+        <span class="console-hint">多设备并发流水线输出</span>
+      </div>
+      <div class="console-actions">
+        <button class="btn btn-xs btn-secondary" id="btnCopyLogs">复制日志</button>
+        <button class="btn btn-xs btn-secondary" id="btnClearLogs">清空</button>
+      </div>
+    </div>
+    <div class="console-body" id="consoleLogContainer"></div>
+  </footer>
+
+  <!-- 结构化规则与知识库中心弹窗 -->
+  <div class="modal-backdrop" id="knowledgeModal" style="display: none;">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">结构化多品牌 ROM 与冲突账号规则知识库 (rules.json)</div>
+          <div class="modal-subtitle" id="kbMetaSummary">涵盖机型系统矩阵、常见冲突应用分级处置策略与 MDM 退管规则</div>
+        </div>
+        <div class="modal-header-actions">
+          <button class="btn btn-sm btn-primary" id="btnLearnFromDevice">嗅探当前手机归纳新规则</button>
+          <button class="btn btn-sm btn-secondary" id="btnModalEditJson">编辑 rules.json</button>
+          <button class="btn btn-sm btn-secondary" id="btnCloseKnowledgeModal">关闭</button>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="tab-roms">机型与系统适配矩阵</button>
+        <button class="tab-btn" data-tab="tab-accounts">常见冲突账号应用字典</button>
+        <button class="tab-btn" data-tab="tab-mdm">自研 MDM 退管与解绑规则</button>
+        <button class="tab-btn" data-tab="tab-teach">屏幕控件抓拍教学</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tab-pane active" id="tab-roms"></div>
+        <div class="tab-pane" id="tab-accounts" style="display: none;"></div>
+        <div class="tab-pane" id="tab-mdm" style="display: none;"></div>
+        <div class="tab-pane" id="tab-teach" style="display: none;">
+          <div class="teach-toolbar">
+            <span class="teach-hint">遇到新机型弹窗或新 MDM 界面时，先让手机停留在目标画面，点击右侧抓拍按钮即可直接点选控件写入 <code>rules.json</code>：</span>
+            <button class="btn btn-sm btn-primary" id="btnCaptureScreenNodes">抓拍当前手机屏幕控件</button>
+          </div>
+          <div id="teachNodesContainer">
+            <div class="empty-state">
+              <div class="empty-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <div class="empty-title">点击右上角「抓拍当前手机屏幕控件」</div>
+              <div class="empty-desc">自动提取手机当前画面的所有按钮、开关文字与 ResourceID，支持一键设为「弹窗确认按钮」、「删号步骤」或「MDM长按解绑点」</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 取消激活密码退管向导弹窗 -->
+  <div class="modal-backdrop" id="cancelPwdModal" style="display: none;">
+    <div class="modal-window modal-window-md">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">已激活 MDM · 取消激活密码退管向导</div>
+          <div class="modal-subtitle">自动读取手机端 UEM 服务器与绑定账号 · 拉取取消激活密码 · 手机端自动输密退管并卸载</div>
+        </div>
+        <button class="btn btn-sm btn-secondary" id="btnCloseCancelPwdModal">关闭</button>
+      </div>
+      <div class="modal-body modal-stack">
+        <div class="modal-subcard">
+          <div class="section-subbar">
+            <strong class="subcard-title">第 1 步：从手机抓取 UEM 服务器地址与绑定账号</strong>
+            <button class="btn btn-xs btn-secondary" id="btnFetchMdmInfo">从手机自动读取</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>当前绑定账号 (按此账号检索设备)</label>
+              <input type="text" id="inputBoundUser" placeholder="点击右上角自动读取，如: test" />
+            </div>
+            <div class="form-group">
+              <label>
+                <span>UEM 服务器地址</span>
+                <button class="btn-link" id="btnOpenUemBrowser">浏览器打开后台</button>
+              </label>
+              <input type="text" id="inputUemServerUrl" placeholder="例如: https://uem.company.com" />
+            </div>
+          </div>
+          <div class="modal-note">
+            指引：如遇复杂网络环境，可打开 UEM 后台登录 (默认 <code>admin</code> / <code>Cncy@1218</code>) → <strong>设备 → 设备管理</strong> → 找到关联账号设备 → 点击查看图标复制「取消激活密码」。
+          </div>
+        </div>
+
+        <div class="modal-subcard">
+          <div class="section-subbar">
+            <strong class="subcard-title">第 2 步：连接 UEM 后台自动拉取取消激活密码</strong>
+            <span class="badge badge-unowned">直连 API · 遇拦截可手动粘贴</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>UEM 后台管理员账号</label>
+              <input type="text" id="inputUemAdminUser" value="admin" placeholder="默认: admin" />
+            </div>
+            <div class="form-group">
+              <label>UEM 后台管理员密码</label>
+              <input type="text" id="inputUemAdminPass" value="Cncy@1218" placeholder="默认: Cncy@1218" />
+            </div>
+          </div>
+          <div class="modal-inline-footer">
+            <span id="autoFetchStatusText" class="status-text">点击右侧按钮自动连后台获取，成功后自动填入第 3 步</span>
+            <button class="btn btn-sm btn-secondary" id="btnTryAutoFetchPwd">自动获取密码</button>
+          </div>
+        </div>
+
+        <div class="modal-subcard">
+          <strong class="subcard-title">第 3 步：填入「取消激活密码」，全自动退管并卸载</strong>
+          <div class="form-group">
+            <label>取消激活密码</label>
+            <input type="text" id="inputCancelActivatePwd" placeholder="自动获取或粘贴从 UEM 管理平台查到的取消激活密码" />
+          </div>
+          <label class="switch-row">
+            <span>取消激活解除 Device Owner 后，<strong>自动彻底卸载 MDM 客户端</strong>（内置重试机制）</span>
+            <input type="checkbox" class="ui-switch" id="chkCancelUninstallAfter" checked />
+          </label>
+          <div class="modal-inline-footer">
+            <button class="btn btn-md btn-secondary" id="btnRunFullAutoCancelFlow" title="依次执行：读手机服务器与账号 -> 自动连后台取密码 -> 手机输密取消激活并卸载">一键串联全自动退管</button>
+            <button class="btn btn-md btn-primary" id="btnExecuteCancelPwdDeprovision">开始自动输密退管并卸载</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

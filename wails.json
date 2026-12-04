@@ -1,0 +1,19 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "dopo",
+  "outputfilename": "dopo",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "author": {
+    "name": "dopo-ops"
+  },
+  "info": {
+    "companyName": "MDM Operations",
+    "productName": "dopo - Android MDM DO/PO Provisioning Tool",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright 2026",
+    "comments": "Android Device Owner / Profile Owner Batch Provisioning Tool"
+  }
+}

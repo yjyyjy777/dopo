@@ -1,0 +1,522 @@
+{
+  "schemaVersion": "2.0.0",
+  "updatedAt": "2026-11-19",
+  "description": "dopo 结构化运维知识库：涵盖主流国产/国际 ROM 适配矩阵、30+ 常见冲突账号应用分级字典、以及自研 MDM 专属退管规则。支持从真实设备自动嗅探学习并持久化新规则。",
+  "riskCheckboxKeywords": [
+    "我已了解应用的风险检测结果",
+    "我已了解",
+    "已了解风险",
+    "已充分了解",
+    "我已知晓",
+    "知晓并承担",
+    "风险检测结果",
+    "无视风险",
+    "自愿承担"
+  ],
+
+  "romProfiles": [
+    {
+      "id": "xiaomi_hyperos_miui",
+      "name": "小米 / Redmi / POCO (HyperOS & MIUI)",
+      "matchBrands": ["xiaomi", "redmi", "poco", "blackshark"],
+      "matchSysProps": ["ro.mi.os.version.name", "ro.miui.ui.version.name"],
+      "adbSecurityNotes": "需在开发者选项开启「USB 调试（安全设置）」与「USB 安装」（首次开启需插 SIM 卡并登录小米账号，经历 5 秒倒计时确认）",
+      "devSwitchKeywords": [
+        "USB 调试（安全设置）",
+        "USB调试（安全设置）",
+        "USB 安装",
+        "USB安装",
+        "停用 ADB 授权超时功能"
+      ],
+      "confirmButtons": [
+        "下一步",
+        "接受",
+        "确定",
+        "允许",
+        "仍然开启",
+        "立即开启",
+        "继续安装",
+        "允许本次安装"
+      ],
+      "accountSettingsAction": "android.settings.SYNC_SETTINGS",
+      "accountDeleteSteps": [
+        "更多",
+        "删除账号",
+        "移除账号",
+        "删除",
+        "确定"
+      ],
+      "vendorAccountTypes": ["com.xiaomi"],
+      "vendorAccountPackages": ["com.xiaomi.account"]
+    },
+    {
+      "id": "vivo_originos_funtouch",
+      "name": "vivo / iQOO (OriginOS & FuntouchOS)",
+      "matchBrands": ["vivo", "iqoo"],
+      "matchSysProps": ["ro.vivo.os.build.display.id"],
+      "adbSecurityNotes": "OriginOS 默认支持 ADB input 注入无需额外开启开发者子开关；首次通过 ADB 安装新包时系统安装器防模拟点击，需在手机弹窗点一次「继续安装」；系统「用户与账号 -> 其他账号」中常驻微博/抖音等伪同步号由工具自动清理",
+      "devSwitchKeywords": [],
+      "confirmButtons": [
+        "重新安装",
+        "覆盖安装",
+        "继续安装",
+        "允许本次安装",
+        "仍然安装",
+        "确定",
+        "允许",
+        "立即开启",
+        "安装"
+      ],
+      "accountSettingsAction": "android.settings.SYNC_SETTINGS",
+      "accountDeleteSteps": [
+        "删除账号",
+        "移除账号",
+        "删除",
+        "确定"
+      ],
+      "vendorAccountTypes": ["BBKOnLineService", "com.bbk.account"],
+      "vendorAccountPackages": ["com.bbk.account"]
+    },
+    {
+      "id": "oppo_coloros_realme_oneplus",
+      "name": "OPPO / 一加 / Realme (ColorOS)",
+      "matchBrands": ["oppo", "oneplus", "realme"],
+      "matchSysProps": ["ro.build.version.opporom"],
+      "adbSecurityNotes": "ColorOS 12/13 需在开发者选项底部开启「禁止权限监控」；ColorOS 14+ 国行版新增 ADB 刷 DO 包名/签名白名单校验（未入白名单会报 ProvisioningPreCondition: 99），需向厂商报备白名单或改走开机二维码配设",
+      "devSwitchKeywords": [
+        "禁止权限监控",
+        "权限监控",
+        "开启体验计划"
+      ],
+      "confirmButtons": [
+        "继续安装",
+        "允许本次安装",
+        "仍然安装",
+        "忽略风险并安装",
+        "确定",
+        "允许",
+        "安装"
+      ],
+      "accountSettingsAction": "android.settings.SYNC_SETTINGS",
+      "accountDeleteSteps": [
+        "删除账号",
+        "移除账号",
+        "移除账户",
+        "移除",
+        "删除",
+        "确定"
+      ],
+      "vendorAccountTypes": [
+        "com.oneplus.account",
+        "com.oppo.usercenter",
+        "com.heytap.vip",
+        "com.nearme.account"
+      ],
+      "vendorAccountPackages": [
+        "com.heytap.usercenter",
+        "com.oppo.usercenter",
+        "com.oneplus.account"
+      ]
+    },
+    {
+      "id": "huawei_harmonyos_honor_magicos",
+      "name": "华为 / 荣耀 (HarmonyOS / EMUI / MagicOS)",
+      "matchBrands": ["huawei", "honor"],
+      "matchSysProps": ["ro.build.version.emui", "hw_sc.build.platform.version", "ro.build.version.magic"],
+      "adbSecurityNotes": "需开启「仅充电模式下允许ADB调试」并关闭「监控ADB安装应用」；注意华为/荣耀系统中写作「帐户」（巾字旁）",
+      "devSwitchKeywords": [
+        "仅充电模式下允许ADB调试",
+        "监控ADB安装应用",
+        "监控 ADB 安装应用"
+      ],
+      "confirmButtons": [
+        "继续安装",
+        "已了解风险并继续安装",
+        "了解风险",
+        "确定",
+        "允许",
+        "删除",
+        "移除"
+      ],
+      "accountSettingsAction": "android.settings.SYNC_SETTINGS",
+      "accountDeleteSteps": [
+        "删除帐户",
+        "删除账号",
+        "移除帐户",
+        "移除账户",
+        "删除",
+        "移除",
+        "确定"
+      ],
+      "vendorAccountTypes": ["com.huawei.hwid", "com.hihonor.id"],
+      "vendorAccountPackages": ["com.huawei.hwid", "com.hihonor.id"]
+    },
+    {
+      "id": "samsung_oneui",
+      "name": "三星 Samsung (OneUI)",
+      "matchBrands": ["samsung"],
+      "matchSysProps": ["ro.build.version.oneui"],
+      "adbSecurityNotes": "OneUI 需在「管理账户」中移除三星账户及 Google 账户，关闭「自动拦截器 (Auto Blocker)」",
+      "devSwitchKeywords": [
+        "通过 USB 验证应用",
+        "自动拦截器"
+      ],
+      "confirmButtons": [
+        "仍然安装",
+        "继续安装",
+        "确定",
+        "允许",
+        "安装"
+      ],
+      "accountSettingsAction": "android.settings.SYNC_SETTINGS",
+      "accountDeleteSteps": [
+        "移除账户",
+        "移除账号",
+        "删除账户",
+        "移除",
+        "确定"
+      ],
+      "vendorAccountTypes": ["com.osp.app.signin"],
+      "vendorAccountPackages": ["com.osp.app.signin"]
+    },
+    {
+      "id": "lenovo_moto_zuk_zte_meizu",
+      "name": "联想 / 摩托罗拉 / 中兴 / 努比亚 / 魅族 (MYUI / MyOS / Flyme)",
+      "matchBrands": ["lenovo", "motorola", "zte", "nubia", "meizu"],
+      "matchSysProps": ["ro.build.version.myui", "ro.build.display.id"],
+      "adbSecurityNotes": "接近原生 AOSP 策略，清理第三方同步账号与多用户后可直接激活 DO",
+      "devSwitchKeywords": [
+        "USB 调试（安全设置）",
+        "USB 安装"
+      ],
+      "confirmButtons": [
+        "继续安装",
+        "仍然安装",
+        "确定",
+        "允许",
+        "安装"
+      ],
+      "accountSettingsAction": "android.settings.SYNC_SETTINGS",
+      "accountDeleteSteps": [
+        "移除账户",
+        "删除账号",
+        "删除账户",
+        "移除",
+        "确定"
+      ],
+      "vendorAccountTypes": ["com.meizu.account", "com.lenovo.lsf.account"],
+      "vendorAccountPackages": ["com.meizu.account", "com.lenovo.lsf"]
+    },
+    {
+      "id": "default_aosp",
+      "name": "通用 Android AOSP 兜底规则",
+      "matchBrands": ["*"],
+      "matchSysProps": [],
+      "adbSecurityNotes": "标准 AOSP 设备策略",
+      "devSwitchKeywords": [
+        "USB 调试（安全设置）",
+        "禁止权限监控",
+        "USB 模拟点击"
+      ],
+      "confirmButtons": [
+        "重新安装",
+        "覆盖安装",
+        "继续安装",
+        "允许本次安装",
+        "仍然安装",
+        "忽略风险并安装",
+        "下一步",
+        "接受",
+        "确定",
+        "允许",
+        "仍然开启",
+        "立即开启",
+        "安装"
+      ],
+      "accountSettingsAction": "android.settings.SYNC_SETTINGS",
+      "accountDeleteSteps": [
+        "更多",
+        "删除账号",
+        "删除帐户",
+        "移除账户",
+        "移除账号",
+        "移除帐户",
+        "删除",
+        "移除",
+        "确定"
+      ],
+      "vendorAccountTypes": [],
+      "vendorAccountPackages": []
+    }
+  ],
+
+  "knownAccountApps": [
+    {
+      "appName": "微博",
+      "packageName": "com.sina.weibo",
+      "accountTypes": ["com.sina.weibo.account"],
+      "category": "社交娱乐(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "微博常驻注册名为 xx 的空同步账号用于后台拉活；直接自动在系统设置中删除该同步项并临时冻结 2 秒即可激活 DO，完全不影响微博内登录状态"
+    },
+    {
+      "appName": "抖音",
+      "packageName": "com.ss.android.ugc.aweme",
+      "accountTypes": ["com.ss.android.ugc.aweme", "com.bytedance.sdk.account"],
+      "category": "社交娱乐(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "字节系 SDK 注册同步服务用于后台保活，自动移除系统同步项并临时冻结即可"
+    },
+    {
+      "appName": "今日头条",
+      "packageName": "com.ss.android.article.news",
+      "accountTypes": ["com.ss.android.article.news"],
+      "category": "资讯阅读(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "字节系同步保活账号，自动删除系统同步项并临时冻结即可"
+    },
+    {
+      "appName": "番茄免费小说",
+      "packageName": "com.dragon.read",
+      "accountTypes": ["com.dragon.read"],
+      "category": "资讯阅读(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "后台保活伪同步账号，自动清理系统同步项并临时冻结"
+    },
+    {
+      "appName": "百度",
+      "packageName": "com.baidu.searchbox",
+      "accountTypes": ["com.baidu.searchbox.push.datasync", "com.baidu"],
+      "category": "工具资讯(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "百度推送数据同步伪账号，自动清理系统同步项并临时冻结"
+    },
+    {
+      "appName": "快手 / 快手极速版",
+      "packageName": "com.smile.gifmaker",
+      "accountTypes": ["com.smile.gifmaker", "com.kuaishou.nebula"],
+      "category": "社交娱乐(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "快手后台同步保活账号，自动清理系统同步项并临时冻结"
+    },
+    {
+      "appName": "小红书",
+      "packageName": "com.xingin.xhs",
+      "accountTypes": ["com.xingin.xhs", "com.xingin.xhs.sync"],
+      "category": "社交娱乐(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "小红书后台同步保活账号，自动清理系统同步项并临时冻结"
+    },
+    {
+      "appName": "哔哩哔哩 (B站)",
+      "packageName": "tv.danmaku.bili",
+      "accountTypes": ["tv.danmaku.bili", " tv.danmaku.bili.account"],
+      "category": "社交娱乐(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "B站后台同步账号，自动清理系统同步项并临时冻结"
+    },
+    {
+      "appName": "支付宝",
+      "packageName": "com.eg.android.AlipayGphone",
+      "accountTypes": ["com.eg.android.AlipayGphone", "com.eg.android.AlipayGphone.perf"],
+      "category": "金融支付(性能/健康同步号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "支付宝注册 PerfAuthenticatorService 同步账号，移除系统同步项并临时冻结不影响支付宝自身登录"
+    },
+    {
+      "appName": "手机淘宝",
+      "packageName": "com.taobao.taobao",
+      "accountTypes": ["com.taobao.taobao", "com.taobao.taobao.account"],
+      "category": "电商购物(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "淘系消息同步伪账号，自动清理并临时冻结"
+    },
+    {
+      "appName": "京东",
+      "packageName": "com.jingdong.app.mall",
+      "accountTypes": ["com.jingdong.app.mall.account"],
+      "category": "电商购物(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "京东同步保活账号，自动清理并临时冻结"
+    },
+    {
+      "appName": "拼多多",
+      "packageName": "com.xunmeng.pinduoduo",
+      "accountTypes": ["com.xunmeng.pinduoduo.account"],
+      "category": "电商购物(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "拼多多同步保活账号，自动清理并临时冻结"
+    },
+    {
+      "appName": "美团",
+      "packageName": "com.sankuai.meituan",
+      "accountTypes": ["com.sankuai.meituan.account"],
+      "category": "生活服务(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "美团同步保活账号，自动清理并临时冻结"
+    },
+    {
+      "appName": "高德地图",
+      "packageName": "com.autonavi.minimap",
+      "accountTypes": ["com.autonavi.minimap.account"],
+      "category": "出行导航(伪同步保活号)",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "高德后台同步账号，自动清理并临时冻结"
+    },
+    {
+      "appName": "微信",
+      "packageName": "com.tencent.mm",
+      "accountTypes": ["com.tencent.mm.account"],
+      "category": "核心办公/通讯",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "微信在系统「用户与账号」中注册通讯录同步项；移除该系统同步项并临时冻结 2 秒仅移除通讯录同步绑定，不会清空微信聊天记录"
+    },
+    {
+      "appName": "企业微信",
+      "packageName": "com.tencent.wework",
+      "accountTypes": ["com.tencent.wework.account"],
+      "category": "核心办公/通讯",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "企业微信系统同步绑定项，移除同步项并临时冻结 2 秒后自动恢复"
+    },
+    {
+      "appName": "QQ",
+      "packageName": "com.tencent.mobileqq",
+      "accountTypes": ["com.tencent.mobileqq.account"],
+      "category": "核心办公/通讯",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "QQ 系统同步绑定项，移除同步项并临时冻结 2 秒后自动恢复"
+    },
+    {
+      "appName": "钉钉",
+      "packageName": "com.alibaba.android.rimet",
+      "accountTypes": ["com.alibaba.android.rimet.account", "com.alibaba.android.rimet"],
+      "category": "核心办公/通讯",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "钉钉后台同步账号，移除系统同步项并临时冻结 2 秒后自动恢复"
+    },
+    {
+      "appName": "飞书",
+      "packageName": "com.ss.android.lark",
+      "accountTypes": ["com.ss.android.lark.account", "com.ss.android.lark"],
+      "category": "核心办公/通讯",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "飞书后台同步账号，移除系统同步项并临时冻结 2 秒后自动恢复"
+    },
+    {
+      "appName": "WPS Office",
+      "packageName": "cn.wps.moffice_eng",
+      "accountTypes": ["cn.wps.moffice_eng.account"],
+      "category": "核心办公/通讯",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "WPS 云文档同步账号，移除系统同步项并临时冻结后自动恢复"
+    },
+    {
+      "appName": "小米账号",
+      "packageName": "com.xiaomi.account",
+      "accountTypes": ["com.xiaomi"],
+      "category": "厂商系统云账号(需密码)",
+      "strategy": "VENDOR_CLOUD_MANUAL",
+      "reason": "小米系统级云账号，退出需校验小米云服务密码与查找手机锁，需在手机端手动输入密码退出"
+    },
+    {
+      "appName": "华为帐号 (HMS Core)",
+      "packageName": "com.huawei.hwid",
+      "accountTypes": ["com.huawei.hwid"],
+      "category": "厂商系统云账号(需密码)",
+      "strategy": "VENDOR_CLOUD_MANUAL",
+      "reason": "华为系统级云帐号，退出需验证华为帐号密码，需在手机端手动退出"
+    },
+    {
+      "appName": "荣耀帐号",
+      "packageName": "com.hihonor.id",
+      "accountTypes": ["com.hihonor.id"],
+      "category": "厂商系统云账号(需密码)",
+      "strategy": "VENDOR_CLOUD_MANUAL",
+      "reason": "荣耀系统级云帐号，退出需验证荣耀帐号密码，需在手机端手动退出"
+    },
+    {
+      "appName": "vivo 账号",
+      "packageName": "com.bbk.account",
+      "accountTypes": ["BBKOnLineService", "com.bbk.account"],
+      "category": "厂商系统云账号(需密码)",
+      "strategy": "VENDOR_CLOUD_MANUAL",
+      "reason": "vivo 系统级云账号，退出需输入 vivo 账号密码，需在手机端手动退出"
+    },
+    {
+      "appName": "OPPO / 一加欢太账号",
+      "packageName": "com.heytap.usercenter",
+      "accountTypes": ["com.heytap.vip", "com.oppo.usercenter", "com.oneplus.account"],
+      "category": "厂商系统云账号(需密码)",
+      "strategy": "VENDOR_CLOUD_MANUAL",
+      "reason": "ColorOS 系统级欢太账号，退出需输入账号密码，需在手机端手动退出"
+    },
+    {
+      "appName": "三星账户",
+      "packageName": "com.osp.app.signin",
+      "accountTypes": ["com.osp.app.signin"],
+      "category": "厂商系统云账号(需密码)",
+      "strategy": "VENDOR_CLOUD_MANUAL",
+      "reason": "三星系统级云账户，退出需验证三星密码"
+    },
+    {
+      "appName": "Google 账户 (GMS)",
+      "packageName": "com.google.android.gms",
+      "accountTypes": ["com.google"],
+      "category": "Google 移动服务",
+      "strategy": "AUTO_DELETE_SYNC_AND_FREEZE",
+      "reason": "可在系统「用户与账号」中直接点移除 Google 账户无需云密码，或临时冻结 GMS"
+    }
+  ],
+
+  "accountPageIgnoreTitles": [
+    "用户与账号",
+    "用户和帐户",
+    "账号与同步",
+    "账户与同步",
+    "帐户与同步",
+    "管理账户",
+    "多用户",
+    "其他账号",
+    "其他帐户",
+    "其他账户",
+    "自动同步数据",
+    "自动同步应用数据",
+    "添加账号",
+    "添加帐户",
+    "添加账户",
+    "密码自动填充与通行密钥服务",
+    "谷歌基础服务管理",
+    "Google",
+    "默认自动填充服务",
+    "个人",
+    "工作",
+    "vivo账号",
+    "小米账号",
+    "华为帐号",
+    "荣耀帐号",
+    "欢太账号",
+    "一加账号"
+  ],
+
+  "mdmDeprovisionRules": [
+    {
+      "packageName": "com.cy.mdm",
+      "appName": "辰尧 UEM (标准管控端)",
+      "defaultReceiver": "com.cy.mdm/.receiver.DeviceManagerReceiver",
+      "description": "辰尧 UEM (com.cy.mdm) 未激活态激活页长按版权解绑规则（仅在 DeviceActivationActivity 生效，已激活设备不退登）",
+      "broadcastActions": [
+        "com.cy.mdm.device.manager.disable"
+      ],
+      "logoutNavigationTexts": [],
+      "longPressResourceIds": [
+        "com.cy.mdm:id/tv_copy_right"
+      ],
+      "longPressTextKeywords": [
+        "版权所有"
+      ],
+      "longPressDurationMs": 1500,
+      "postWaitMs": 6800
+    }
+  ]
+}
